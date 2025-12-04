@@ -1,14 +1,26 @@
-import streamlit
+import streamlit as st
+import functions
 
-streamlit.title('კმ/მილი გადამყვანი')
+todos = functions.get_todos()
 
-option = streamlit.radio('აირჩიეთ:', ('კმ/მილი', 'მილი/კმ'))
+st.title('My ToDo App')
+st.subheader('These are my tasks')
 
-value = streamlit.number_input('შეიყვანეთ რიცხვი')
+# Show existing tools
+for index, todo in enumerate(todos):
+    stripped_todo = todo.strip()
+    checkbox = st.checkbox(stripped_todo)
+    if checkbox:
+        todos.pop(index)
+        functions.write_todos(todos)
+        st.rerun()
 
-if option == 'კმ/მილი':
-    result = value * 0.62
-    streamlit.write(f'{value} კმ = {result:.3f} მილი')
-if option == 'მილი/კმ':
-    result = value / 0.62
-    streamlit.write(f'{value} მილი = {result:.3f} კმ')
+with st.form('add_todo_form', clear_on_submit=True):
+    new_todo = st.text_input('add new Todo')
+    submitted = st.form_submit_button('Add')
+    if submitted:
+        todo = new_todo.strip()
+        if todos and (todo + '\n') not in todos:
+            todos.append(todo + '\n')
+            functions.write_todos(todos)
+            st.rerun()
